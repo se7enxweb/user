@@ -28,7 +28,7 @@ return (new Config())
                 AuthenticationContext::class,
                 MinkContext::class
             )
-            ->withPaths('%paths.base%/vendor/se7enxweb/user/features/browser/formats.feature'))
+            ->withPaths('%paths.base%/vendor/ibexa/user/features/browser/formats.feature'))
         ->withSuite((new Suite('providers'))
             ->withContexts(
                 TestContext::class,
@@ -39,4 +39,4 @@ return (new Config())
                 MinkContext::class,
                 NavigationContext::class
             )
-            ->withPaths('%paths.base%/vendor/se7enxweb/user/features/browser/loginMethods.feature')));
+            ->withPaths('%paths.base%/vendor/ibexa/user/features/browser/loginMethods.feature')));
