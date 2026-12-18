@@ -8,6 +8,7 @@ on:
 
 jobs:
     password-format:
+        if: github.repository_owner == 'ibexa'
         name: "User password format tests"
         uses: ibexa/gh-workflows/.github/workflows/behat-ddev.yml@main
         secrets: inherit
@@ -17,6 +18,7 @@ jobs:
             database-url: 'mysql://db:db@db:3306/db?serverVersion=8.0&charset=utf8mb4'
             test-suite: '--profile=browser --suite=password'
     login-providers:
+        if: github.repository_owner == 'ibexa'
         name: "User login providers tests"
         uses: ibexa/gh-workflows/.github/workflows/behat-ddev.yml@main
         secrets: inherit
