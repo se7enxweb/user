@@ -1,10 +1,11 @@
 {
-    "name": "ibexa/user",
+    "name": "se7enxweb/user",
     "description": "Ibexa User bundle",
     "type": "ibexa-bundle",
     "license": "(GPL-2.0-only or proprietary)",
     "replace": {
-        "ezsystems/ezplatform-user": "*"
+        "ezsystems/ezplatform-user": "*",
+        "ibexa/user": "*"
     },
     "autoload": {
         "psr-4": {
@@ -21,7 +22,7 @@
         }
     },
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.4",
         "ibexa/content-forms": "~6.0.x-dev",
         "ibexa/core": "~6.0.x-dev",
         "ibexa/doctrine-migrations": "~6.0.x-dev",
