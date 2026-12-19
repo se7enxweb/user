@@ -3,12 +3,12 @@ name: Browser tests
 on:
     push:
         branches:
-            - main
             - '[0-9]+.[0-9]+'
     pull_request: ~
 
 jobs:
     password-format:
+        if: github.repository_owner == 'ibexa'
         name: "User password format tests"
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
@@ -20,6 +20,7 @@ jobs:
             AUTOMATION_CLIENT_INSTALLATION: ${{ secrets.AUTOMATION_CLIENT_INSTALLATION }}
             AUTOMATION_CLIENT_SECRET: ${{ secrets.AUTOMATION_CLIENT_SECRET }}
     login-providers:
+        if: github.repository_owner == 'ibexa'
         name: "User login providers tests"
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
