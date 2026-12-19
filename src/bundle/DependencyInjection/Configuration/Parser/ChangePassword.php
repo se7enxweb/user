@@ -14,11 +14,6 @@ use Symfony\Component\Config\Definition\Builder\NodeBuilder;
 
 class ChangePassword extends AbstractParser
 {
-    /**
-     * Adds semantic configuration definition.
-     *
-     * @param \Symfony\Component\Config\Definition\Builder\NodeBuilder $nodeBuilder Node just under ezpublish.system.<siteaccess>
-     */
     public function addSemanticConfig(NodeBuilder $nodeBuilder): void
     {
         $nodeBuilder
@@ -44,8 +39,11 @@ class ChangePassword extends AbstractParser
      * @param array<string, mixed> $scopeSettings
      * @param string $currentScope
      */
-    public function mapConfig(array &$scopeSettings, $currentScope, ContextualizerInterface $contextualizer): void
-    {
+    public function mapConfig(
+        array &$scopeSettings,
+        $currentScope,
+        ContextualizerInterface $contextualizer
+    ): void {
         if (empty($scopeSettings['user_change_password'])) {
             return;
         }

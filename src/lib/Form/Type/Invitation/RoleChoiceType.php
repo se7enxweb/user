@@ -23,8 +23,7 @@ final class RoleChoiceType extends AbstractType
         private readonly RoleService $roleService,
         private readonly Repository $repository,
         private readonly PermissionResolver $permissionResolver
-    ) {
-    }
+    ) {}
 
     public function configureOptions(OptionsResolver $resolver): void
     {
@@ -38,12 +37,12 @@ final class RoleChoiceType extends AbstractType
     }
 
     /**
-     * @return array<int, \Ibexa\Contracts\Core\Repository\Values\User\Role>
+     * @return array<int, Role>
      */
     public function loadFilteredRoles(): array
     {
         return array_filter(
-            $this->repository->sudo(fn (): iterable => $this->roleService->loadRoles()),
+            $this->repository->sudo(fn (): array => iterator_to_array($this->roleService->loadRoles())),
             fn (Role $role): bool => $this->permissionResolver->canUser('user', 'invite', $role)
         );
     }

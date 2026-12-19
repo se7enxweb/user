@@ -12,17 +12,15 @@ use DateInterval;
 use DateTime;
 use Exception;
 use Ibexa\Bundle\User\Type\UserForgotPasswordReason;
+use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\UserService;
 use Ibexa\Contracts\Core\Repository\Values\User\User;
 use Ibexa\Contracts\Core\Repository\Values\User\UserTokenUpdateStruct;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Ibexa\Contracts\Notifications\Service\NotificationServiceInterface;
-use Ibexa\Contracts\Notifications\Value\Notification\SymfonyNotificationAdapter;
-use Ibexa\Contracts\Notifications\Value\Recipent\SymfonyRecipientAdapter;
-use Ibexa\Contracts\Notifications\Value\Recipent\UserRecipient;
-use Ibexa\Contracts\User\Notification\UserPasswordReset;
+use Ibexa\Contracts\User\PasswordReset\NotifierInterface;
+use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
 use Ibexa\User\ExceptionHandler\ActionResultHandler;
 use Ibexa\User\Form\Data\UserPasswordResetData;
 use Ibexa\User\Form\Factory\FormFactory;
@@ -35,33 +33,32 @@ use Ibexa\User\View\ResetPassword\SuccessView as UserResetPasswordSuccessView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Twig\Environment;
 
 class PasswordResetController extends Controller
 {
     public function __construct(
         private readonly FormFactory $formFactory,
         private readonly UserService $userService,
-        private readonly Environment $twig,
         private readonly ActionResultHandler $actionResultHandler,
         private readonly PermissionResolver $permissionResolver,
         private readonly ConfigResolverInterface $configResolver,
-        private readonly NotificationServiceInterface $notificationService
-    ) {
-    }
+        private readonly NotifierInterface $passwordResetMailer
+    ) {}
 
     /**
-     * @throws \Ibexa\Core\Base\Exceptions\InvalidArgumentType
-     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException
+     * @throws InvalidArgumentType
+     * @throws InvalidArgumentException
      */
-    public function userForgotPasswordAction(Request $request, ?string $reason = null): RedirectResponse|SuccessView|FormView
-    {
+    public function userForgotPasswordAction(
+        Request $request,
+        ?string $reason = null
+    ): RedirectResponse | SuccessView | FormView {
         $form = $this->formFactory->forgotUserPassword();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $data = $form->getData();
-            $users = $this->userService->loadUsersByEmail($data->getEmail());
+            $users = iterator_to_array($this->userService->loadUsersByEmail($data->getEmail()));
 
             /** Because it is possible to have multiple user accounts with same email address we must gain a user login. */
             if (count($users) > 1) {
@@ -69,10 +66,11 @@ class PasswordResetController extends Controller
             }
 
             if (!empty($users)) {
+                /** @var User $user */
                 $user = reset($users);
                 $token = $this->updateUserToken($user);
 
-                $this->sendResetPasswordMessage($user, $token);
+                $this->passwordResetMailer->sendMessage($user, $token);
             }
 
             return new SuccessView(null);
@@ -86,10 +84,10 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * @throws \Ibexa\Core\Base\Exceptions\InvalidArgumentType
-     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException
+     * @throws InvalidArgumentType
+     * @throws InvalidArgumentException
      */
-    public function userForgotPasswordLoginAction(Request $request): SuccessView|LoginView
+    public function userForgotPasswordLoginAction(Request $request): SuccessView | LoginView
     {
         $form = $this->formFactory->forgotUserPasswordWithLogin();
 
@@ -104,12 +102,16 @@ class PasswordResetController extends Controller
                 $user = null;
             }
 
-            if (!$user || count($this->userService->loadUsersByEmail($user->email)) < 2) {
+            $users = $user === null
+                ? []
+                : iterator_to_array($this->userService->loadUsersByEmail($user->email));
+
+            if (!$user || count($users) < 2) {
                 return new SuccessView(null);
             }
 
             $token = $this->updateUserToken($user);
-            $this->sendResetPasswordMessage($user, $token);
+            $this->passwordResetMailer->sendMessage($user, $token);
 
             return new SuccessView(null);
         }
@@ -120,10 +122,12 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * @throws \Ibexa\Core\Base\Exceptions\InvalidArgumentType
+     * @throws InvalidArgumentType
      */
-    public function userResetPasswordAction(Request $request, string $hashKey): InvalidLinkView|UserResetPasswordSuccessView|UserResetPasswordFormView
-    {
+    public function userResetPasswordAction(
+        Request $request,
+        string $hashKey
+    ): InvalidLinkView | UserResetPasswordSuccessView | UserResetPasswordFormView {
         $response = new Response();
         $response->headers->set('X-Robots-Tag', 'noindex');
 
@@ -180,7 +184,7 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     private function updateUserToken(User $user): string
     {
@@ -192,15 +196,5 @@ class PasswordResetController extends Controller
         $this->userService->updateUserToken($user, $struct);
 
         return $struct->hashKey;
-    }
-
-    private function sendResetPasswordMessage(User $user, string $hashKey): void
-    {
-        $this->notificationService->send(
-            new SymfonyNotificationAdapter(
-                new UserPasswordReset($user, $hashKey, $this->configResolver, $this->twig),
-            ),
-            [new SymfonyRecipientAdapter(new UserRecipient($user))],
-        );
     }
 }
