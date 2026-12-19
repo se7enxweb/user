@@ -38,12 +38,12 @@ abstract class AbstractDateTimeFormat implements ValueDefinitionInterface, FormM
         $allowedTimeFormats = array_flip($this->getAllowedTimeFormats());
 
         $dateFormatLabel = $dateTimeFormat->getDateFormat();
-        if (isset($allowedDateFormats[$dateFormatLabel])) {
+        if ($dateFormatLabel !== null && isset($allowedDateFormats[$dateFormatLabel])) {
             $dateFormatLabel = $allowedDateFormats[$dateFormatLabel];
         }
 
         $timeFormatLabel = $dateTimeFormat->getTimeFormat();
-        if (isset($allowedTimeFormats[$timeFormatLabel])) {
+        if ($timeFormatLabel !== null && isset($allowedTimeFormats[$timeFormatLabel])) {
             $timeFormatLabel = $allowedTimeFormats[$timeFormatLabel];
         }
 
