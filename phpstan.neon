@@ -5,6 +5,7 @@ includes:
     - vendor/phpstan/phpstan-symfony/extension.neon
 
 parameters:
+    reportUnmatchedIgnoredErrors: false
     level: 8
     excludePaths:
         - src/lib/Behat/Context/*
