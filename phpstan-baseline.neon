@@ -25,6 +25,12 @@ parameters:
 			path: src/bundle/Controller/DefaultProfileImageController.php
 
 		-
+			message: '#^Parameter \#1 \$string of function mb_substr expects string, bool\|float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/bundle/Controller/DefaultProfileImageController.php
+
+		-
 			message: '#^Cannot call method getAPIUser\(\) on Symfony\\Component\\Security\\Core\\User\\UserInterface\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -235,19 +241,25 @@ parameters:
 			path: src/bundle/DependencyInjection/Configuration/Parser/UserRegistration.php
 
 		-
+			message: '#^Method Ibexa\\Bundle\\User\\DependencyInjection\\IbexaUserExtension\:\:load\(\) has parameter \$configs with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/bundle/DependencyInjection/IbexaUserExtension.php
+
+		-
 			message: '#^Method Ibexa\\Bundle\\User\\IbexaUserBundle\:\:build\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/bundle/IbexaUserBundle.php
 
 		-
-			message: '#^Method Ibexa\\Contracts\\User\\Invitation\\Persistence\\Gateway\:\:getInvitation\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Contracts\\User\\Invitation\\Persistence\\Gateway\:\:getInvitationByEmail\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/contracts/Invitation/Persistence/Gateway.php
 
 		-
-			message: '#^Method Ibexa\\Contracts\\User\\Invitation\\Persistence\\Gateway\:\:getInvitationByEmail\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Contracts\\User\\Invitation\\Persistence\\Gateway\:\:getInvitation\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/contracts/Invitation/Persistence/Gateway.php
@@ -356,6 +368,18 @@ parameters:
 
 		-
 			message: '#^Method Ibexa\\User\\Form\\ChoiceList\\Loader\\AvailableLocaleChoiceLoader\:\:getChoiceList\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/lib/Form/ChoiceList/Loader/AvailableLocaleChoiceLoader.php
+
+		-
+			message: '#^Method Ibexa\\User\\Form\\ChoiceList\\Loader\\AvailableLocaleChoiceLoader\:\:loadChoicesForValues\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/lib/Form/ChoiceList/Loader/AvailableLocaleChoiceLoader.php
+
+		-
+			message: '#^Method Ibexa\\User\\Form\\ChoiceList\\Loader\\AvailableLocaleChoiceLoader\:\:loadValuesForChoices\(\) has parameter \$choices with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/lib/Form/ChoiceList/Loader/AvailableLocaleChoiceLoader.php
@@ -529,28 +553,10 @@ parameters:
 			path: src/lib/Form/DataTransformer/DateTimeFormatTransformer.php
 
 		-
-			message: '#^Class Ibexa\\User\\Form\\DataTransformer\\DateTimeFormatTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/lib/Form/DataTransformer/DateTimeFormatTransformer.php
-
-		-
 			message: '#^Method Ibexa\\User\\Form\\DataTransformer\\DateTimeFormatTransformer\:\:transform\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: src/lib/Form/DataTransformer/DateTimeFormatTransformer.php
-
-		-
-			message: '#^Class Ibexa\\User\\Form\\DataTransformer\\InvitationTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/lib/Form/DataTransformer/InvitationTransformer.php
-
-		-
-			message: '#^Class Ibexa\\User\\Form\\DataTransformer\\LimitationValueTransformer implements generic interface Symfony\\Component\\Form\\DataTransformerInterface but does not specify its types\: T, R$#'
-			identifier: missingType.generics
-			count: 1
-			path: src/lib/Form/DataTransformer/LimitationValueTransformer.php
 
 		-
 			message: '#^Method Ibexa\\User\\Form\\DataTransformer\\LimitationValueTransformer\:\:transform\(\) return type has no value type specified in iterable type array\.$#'
@@ -577,13 +583,13 @@ parameters:
 			path: src/lib/Form/Factory/FormFactory.php
 
 		-
-			message: '#^Method Ibexa\\User\\Form\\Factory\\FormFactory\:\:forgotUserPassword\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			message: '#^Method Ibexa\\User\\Form\\Factory\\FormFactory\:\:forgotUserPasswordWithLogin\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/lib/Form/Factory/FormFactory.php
 
 		-
-			message: '#^Method Ibexa\\User\\Form\\Factory\\FormFactory\:\:forgotUserPasswordWithLogin\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
+			message: '#^Method Ibexa\\User\\Form\\Factory\\FormFactory\:\:forgotUserPassword\(\) return type with generic interface Symfony\\Component\\Form\\FormInterface does not specify its types\: TData$#'
 			identifier: missingType.generics
 			count: 1
 			path: src/lib/Form/Factory/FormFactory.php
@@ -901,13 +907,13 @@ parameters:
 			path: src/lib/Invitation/Persistence/DoctrineGateway.php
 
 		-
-			message: '#^Method Ibexa\\User\\Invitation\\Persistence\\DoctrineGateway\:\:getInvitation\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\User\\Invitation\\Persistence\\DoctrineGateway\:\:getInvitationByEmail\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/lib/Invitation/Persistence/DoctrineGateway.php
 
 		-
-			message: '#^Method Ibexa\\User\\Invitation\\Persistence\\DoctrineGateway\:\:getInvitationByEmail\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\User\\Invitation\\Persistence\\DoctrineGateway\:\:getInvitation\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: src/lib/Invitation/Persistence/DoctrineGateway.php
@@ -1417,13 +1423,13 @@ parameters:
 			path: tests/lib/Invitation/InvitationServiceTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\User\\Permission\\UserPermissionsLimitationTypeTest\:\:providerForTestAcceptValue\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method Ibexa\\Tests\\User\\Permission\\UserPermissionsLimitationTypeTest\:\:providerForTestAcceptValueException\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/lib/Permission/UserPermissionsLimitationTypeTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\User\\Permission\\UserPermissionsLimitationTypeTest\:\:providerForTestAcceptValueException\(\) return type has no value type specified in iterable type array\.$#'
+			message: '#^Method Ibexa\\Tests\\User\\Permission\\UserPermissionsLimitationTypeTest\:\:providerForTestAcceptValue\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: tests/lib/Permission/UserPermissionsLimitationTypeTest.php
@@ -1447,13 +1453,13 @@ parameters:
 			path: tests/lib/UserSetting/ValueDefinitionRegistryTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\User\\UserSetting\\ValueDefinitionRegistryTest\:\:testCountValueDefinitions\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Tests\\User\\UserSetting\\ValueDefinitionRegistryTest\:\:testCountValueDefinitionsWithEmptyRegistry\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/UserSetting/ValueDefinitionRegistryTest.php
 
 		-
-			message: '#^Method Ibexa\\Tests\\User\\UserSetting\\ValueDefinitionRegistryTest\:\:testCountValueDefinitionsWithEmptyRegistry\(\) has no return type specified\.$#'
+			message: '#^Method Ibexa\\Tests\\User\\UserSetting\\ValueDefinitionRegistryTest\:\:testCountValueDefinitions\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: tests/lib/UserSetting/ValueDefinitionRegistryTest.php
@@ -1535,3 +1541,4 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/lib/Validator/Constraint/UserPasswordValidatorTest.php
+
