@@ -33,6 +33,7 @@
         "se7enxweb/exponential-platform-dxp-core": "^4.6.33.1",
         "se7enxweb/notifications": "^4.6.33.1",
         "se7enxweb/synergy": "~5.4.61",
+        "se7enxweb/email-validator": "~3.2.7",
         "symfony/swiftmailer-bundle": "^3.4",
         "twig/twig": "^3.0"
     },

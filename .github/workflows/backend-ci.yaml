@@ -81,6 +81,11 @@ jobs:
                     if php -r 'exit(PHP_VERSION_ID < 80200 ? 0 : 1);'; then composer require --no-update --no-interaction "se7enxweb/jwt:4.3.1"; fi
                     if php -r 'exit(PHP_VERSION_ID < 80100 ? 0 : 1);'; then composer require --no-update --no-interaction "se7enxweb/graphql-php:^14.11.12"; fi
                     if php -r 'exit(PHP_VERSION_ID < 80100 ? 0 : 1);'; then composer require --no-update --no-interaction "se7enxweb/twig:~3.11.7 || ~3.19.4"; fi
+                    # php-http/client-common 2.7.5 has the fix for GHSA-c864-42vw-6fh2, the advisory names 2.8.1 (PHP 8.1) only
+                    if php -r 'exit(PHP_VERSION_ID < 80100 ? 0 : 1);'; then
+                        jq --arg id PKSA-w7t4-dwnw-cpj2 --arg why "GHSA-c864-42vw-6fh2 on php-http/client-common: Fixed in 2.7.5, the last version for PHP 7.4 and 8.0" '.conflict["php-http/client-common"] = "<2.7.5 || 2.8.0" | .config.audit.ignore[$id] = $why | .config.policy.advisories["ignore-id"][$id] = $why' composer.json > composer.json.new
+                        mv composer.json.new composer.json
+                    fi
                     composer update --no-progress --no-interaction
 
             -   name: Setup problem matchers for PHPUnit
