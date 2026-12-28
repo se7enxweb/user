@@ -8,14 +8,12 @@ declare(strict_types=1);
 
 namespace Ibexa\Bundle\User\Command;
 
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\UserService;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\FieldType\User\Type;
-use Ibexa\Core\FieldType\User\UserStorage\Gateway\DoctrineStorage;
+use Ibexa\User\Audit\Gateway;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -25,14 +23,13 @@ final class AuditUserDatabaseCommand extends Command
     public function __construct(
         private readonly ContentTypeService $contentTypeService,
         private readonly UserService $userService,
-        private readonly Connection $connection
+        private readonly Gateway $gateway
     ) {
         parent::__construct('ibexa:user:audit-database');
     }
 
     /**
      * @throws InvalidArgumentException
-     * @throws Exception
      */
     public function execute(
         InputInterface $input,
@@ -43,25 +40,17 @@ final class AuditUserDatabaseCommand extends Command
         if ($this->isUniqueEmailRequired($userFieldDefinitions)) {
             $output->writeln('<question>Checking email uniqueness...</question>');
 
-            $query = $this->connection->createQueryBuilder();
-            $query
-                ->select('email')
-                ->from(DoctrineStorage::USER_TABLE)
-                ->groupBy('email')
-                ->having('COUNT(email) > 1');
-
-            $statement = $query->executeQuery();
-            $nonUniqueEmails = $statement->fetchAllAssociative();
+            $nonUniqueEmails = $this->gateway->findSharedEmails();
 
             if (!empty($nonUniqueEmails)) {
                 $output->writeln('');
                 $output->writeln(sprintf('<error>%d non-unique emails found.</error>', count($nonUniqueEmails)));
                 $output->writeln('');
 
-                foreach ($nonUniqueEmails as $record) {
-                    $output->writeln(sprintf("<info>Users with '%s' email:</info>", $record['email']));
+                foreach ($nonUniqueEmails as $email) {
+                    $output->writeln(sprintf("<info>Users with '%s' email:</info>", $email));
 
-                    $users = $this->userService->loadUsersByEmail($record['email']);
+                    $users = $this->userService->loadUsersByEmail($email);
                     foreach ($users as $user) {
                         $output->writeln(sprintf(' - %s [Login: %s]', $user->getName(), $user->login));
                     }
@@ -71,13 +60,7 @@ final class AuditUserDatabaseCommand extends Command
 
         $output->writeln('');
 
-        $query = $this->connection->createQueryBuilder();
-        $query
-            ->select('login')
-            ->from(DoctrineStorage::USER_TABLE);
-
-        $statement = $query->executeQuery();
-        $logins = $statement->fetchAllAssociative();
+        $logins = $this->gateway->findLogins();
 
         $output->writeln('<question>Checking login format...</question>');
 
@@ -87,10 +70,8 @@ final class AuditUserDatabaseCommand extends Command
             $output->writeln('');
             $output->writeln(sprintf("<info>Pattern '%s':</info>", $pattern));
 
-            foreach ($logins as $record) {
-                $login = $record['login'];
-
-                if (!preg_match(sprintf('/%s/', $pattern), (string) $login)) {
+            foreach ($logins as $login) {
+                if (!preg_match(sprintf('/%s/', $pattern), $login)) {
                     $output->writeln(sprintf(' - Login %s does not match', $login));
                 }
             }

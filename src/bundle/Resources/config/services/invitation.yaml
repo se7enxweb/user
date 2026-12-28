@@ -22,6 +22,15 @@ services:
         arguments:
             $connection: '@ibexa.persistence.connection'
 
+    Ibexa\User\Invitation\Persistence\MongoDbGateway:
+        arguments:
+            $storage: '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
+        tags:
+            - { name: ibexa.mongodb.replaces, service: 'Ibexa\User\Invitation\Persistence\DoctrineGateway' }
+
+    Ibexa\User\Invitation\Persistence\MongoDbCollections:
+        tags: [ibexa.mongodb.collections]
+
     Ibexa\User\Invitation\MailSender: ~
     Ibexa\User\Invitation\Persistence\Mapper: ~
     Ibexa\User\Invitation\DomainMapper: ~
