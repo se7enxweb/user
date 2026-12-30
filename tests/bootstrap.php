@@ -14,6 +14,11 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 chdir(__DIR__ . '/..');
 
+// The Bootstrapper works with SQL. MongoDB gets its data when a kernel boots, see MongoDbTestKernel
+if (str_starts_with((string)($_ENV['DATABASE_URL'] ?? getenv('DATABASE_URL')), 'mongodb')) {
+    return;
+}
+
 // Selects which of the two coexisting schema install paths this run exercises: the
 // SchemaBuilderEvent one by default, or the Doctrine Migrations one with
 // IBEXA_TEST_SCHEMA_BUILDER_EVENT_ENABLED=0.

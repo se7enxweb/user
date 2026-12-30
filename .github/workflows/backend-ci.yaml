@@ -18,6 +18,9 @@ jobs:
         steps:
             -   uses: actions/checkout@v7
 
+            -   name: Use the packages of the Exponential Platform
+                run: bash .github/use-platform-packages.sh
+
             -   uses: ibexa/gh-workflows/actions/composer-install@main
                 with:
                     php-version: ${{ matrix.php }}
@@ -51,6 +54,9 @@ jobs:
 
         steps:
             -   uses: actions/checkout@v7
+
+            -   name: Use the packages of the Exponential Platform
+                run: bash .github/use-platform-packages.sh
 
             -   uses: ibexa/gh-workflows/actions/composer-install@main
                 with:
