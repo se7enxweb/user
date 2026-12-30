@@ -30,6 +30,6 @@ final readonly class MongoDbGateway implements Gateway
 
     public function findLogins(): array
     {
-        return array_map('strval', $this->storage->findColumn(DoctrineStorage::USER_TABLE, 'login'));
+        return array_map('strval', array_values($this->storage->findColumn(DoctrineStorage::USER_TABLE, 'login')));
     }
 }

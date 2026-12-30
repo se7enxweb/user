@@ -71,6 +71,9 @@ final readonly class MongoDbGateway implements Gateway
         return $this->storage->count(MongoDbCollections::INVITATION, ['email' => $email]) > 0;
     }
 
+    /**
+     * @phpstan-return TInvitationData
+     */
     public function getInvitationByEmail(string $email): array
     {
         return $this->findRows(['email' => $email])[0] ?? throw new NotFoundException('invitation', $email);
