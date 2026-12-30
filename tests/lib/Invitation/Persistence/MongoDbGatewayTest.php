@@ -67,6 +67,8 @@ final class MongoDbGatewayTest extends TestCase
         self::assertCount(2, $this->gateway->findInvitations());
         self::assertSame([$added], $this->gateway->findInvitations(new InvitationFilter(new Role(['id' => 3]))));
         self::assertSame([], $this->gateway->findInvitations(new InvitationFilter(new Role(['id' => 4]))));
+        self::assertCount(2, $this->gateway->findInvitations(new InvitationFilter(null, null, false)));
+        self::assertSame([], $this->gateway->findInvitations(new InvitationFilter(null, null, true)));
     }
 
     public function testAnInvitationIsUpdated(): void

@@ -90,13 +90,13 @@ final readonly class MongoDbGateway implements Gateway
         if ($filter?->getIsUsed() !== null) {
             $invitation['used'] = $filter->getIsUsed();
         }
-        if ($assignment !== []) {
-            $invitation['id'] = [
-                'in' => $this->storage->findColumn(MongoDbCollections::ASSIGNMENT, 'invitation_id', $assignment),
-            ];
+        if ($assignment === []) {
+            return $this->findRows($invitation);
         }
 
-        return $this->findRows($invitation);
+        return $this->storage->readAtOnce(fn (): array => $this->findRows($invitation + ['id' => [
+            'in' => $this->storage->findColumn(MongoDbCollections::ASSIGNMENT, 'invitation_id', $assignment),
+        ]]));
     }
 
     public function updateInvitation(
@@ -122,6 +122,16 @@ final readonly class MongoDbGateway implements Gateway
      * @phpstan-return list<TInvitationData>
      */
     private function findRows(array $filter): array
+    {
+        return $this->storage->readAtOnce(fn (): array => $this->readRows($filter));
+    }
+
+    /**
+     * @param array<string, mixed> $filter
+     *
+     * @phpstan-return list<TInvitationData>
+     */
+    private function readRows(array $filter): array
     {
         $invitations = $this->storage->findColumns(
             MongoDbCollections::INVITATION,
