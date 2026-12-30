@@ -14,6 +14,7 @@ use Ibexa\Bundle\ContentForms\IbexaContentFormsBundle;
 use Ibexa\Bundle\DoctrineMigrations\IbexaDoctrineMigrationsBundle;
 use Ibexa\Bundle\Notifications\IbexaNotificationsBundle;
 use Ibexa\Bundle\Test\Core\IbexaTestCoreBundle;
+use Ibexa\Bundle\User\Command\AuditUserDatabaseCommand;
 use Ibexa\Bundle\User\Controller\DefaultProfileImageController;
 use Ibexa\Bundle\User\IbexaUserBundle;
 use Ibexa\ContentForms\Form\ActionDispatcher\UserDispatcher;
@@ -28,7 +29,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
-final class IbexaTestKernel extends BaseIbexaTestKernel
+class IbexaTestKernel extends BaseIbexaTestKernel
 {
     #[\Override]
     public function registerBundles(): iterable
@@ -59,6 +60,7 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
         yield DefaultProfileImageController::class;
         yield FormFactoryInterface::class;
         yield DoctrineGateway::class;
+        yield AuditUserDatabaseCommand::class;
         yield CsrfTokenManagerInterface::class;
         yield RequestStack::class;
     }
@@ -74,6 +76,10 @@ final class IbexaTestKernel extends BaseIbexaTestKernel
             self::createSyntheticService($container);
 
             $container->loadFromExtension('ibexa', [
+                // The content an installation starts with has rich texts, whose package is not part of this kernel
+                'shared_database' => [
+                    'opaque_field_types' => ['ezrichtext'],
+                ],
                 'system' => [
                     'default' => [
                         'languages' => ['eng-GB'],
