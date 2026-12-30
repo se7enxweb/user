@@ -76,6 +76,10 @@ class IbexaTestKernel extends BaseIbexaTestKernel
             self::createSyntheticService($container);
 
             $container->loadFromExtension('ibexa', [
+                // The content an installation starts with has rich texts, whose package is not part of this kernel
+                'shared_database' => [
+                    'opaque_field_types' => ['ezrichtext'],
+                ],
                 'system' => [
                     'default' => [
                         'languages' => ['eng-GB'],
