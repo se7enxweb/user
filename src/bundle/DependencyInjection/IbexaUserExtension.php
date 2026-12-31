@@ -59,6 +59,8 @@ class IbexaUserExtension extends Extension implements PrependExtensionInterface
                     'output_dir' => __DIR__ . '/../Resources/translations/',
                     'output_format' => 'xliff',
                     'excluded_dirs' => ['tests', 'Behat'],
+                    // The extraction reads every class, and this one needs a newer doctrine-schema
+                    'excluded_names' => ['*TestCase.php', '*Test.php', 'MongoDbCollections.php'],
                     'extractors' => [],
                 ],
             ],
