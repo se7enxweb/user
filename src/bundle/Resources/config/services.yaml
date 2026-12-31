@@ -38,12 +38,6 @@ services:
         arguments:
             $connection: '@ibexa.persistence.connection'
 
-    Ibexa\User\Audit\MongoDbGateway:
-        arguments:
-            $storage: '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
-        tags:
-            - { name: ibexa.mongodb.replaces, service: 'Ibexa\User\Audit\DoctrineGateway' }
-
     Ibexa\User\EventListener\ViewTemplatesListener:
         tags:
             - { name: kernel.event_subscriber }

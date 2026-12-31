@@ -76,3 +76,50 @@ jobs:
                 run: composer run-script --timeout=600 test
                 env:
                     IBEXA_TEST_SCHEMA_BUILDER_EVENT_ENABLED: ${{ matrix.schema_builder_event && '1' || '0' }}
+
+    oldest-packages:
+        name: Start with older packages (core ${{ matrix.core }}, doctrine-schema ${{ matrix.doctrine_schema }})
+        runs-on: "ubuntu-26.04"
+        timeout-minutes: 15
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    # The oldest versions composer.json allows
+                    -   core: '6.0.0.1'
+                        doctrine_schema: '6.0.0.1'
+                    # The last versions before MongoDB
+                    -   core: '6.0.0.6'
+                        doctrine_schema: '6.0.0.2'
+
+        env:
+            CORE_VERSION: ${{ matrix.core }}
+            DOCTRINE_SCHEMA_VERSION: ${{ matrix.doctrine_schema }}
+            DOCTRINE_MIGRATIONS_VERSION: '^6.0'
+
+        steps:
+            -   uses: actions/checkout@v7
+
+            -   name: Use the packages of the Exponential Platform
+                run: bash .github/use-platform-packages.sh
+
+            -   uses: ibexa/gh-workflows/actions/composer-install@main
+                with:
+                    php-version: '8.5'
+                    gh-client-id: ${{ secrets.AUTOMATION_CLIENT_ID }}
+                    gh-client-secret: ${{ secrets.AUTOMATION_CLIENT_SECRET }}
+                    satis-network-key: ${{ secrets.SATIS_NETWORK_KEY }}
+                    satis-network-token: ${{ secrets.SATIS_NETWORK_TOKEN }}
+                    php-extensions: pdo_sqlite, gd, :mongodb
+
+            -   name: Check that the older packages are installed
+                run: |
+                    composer show se7enxweb/exponential-platform-dxp-core | grep -F "v${{ matrix.core }}"
+                    composer show se7enxweb/doctrine-schema | grep -F "v${{ matrix.doctrine_schema }}"
+
+            -   name: Run the tests of the services
+                run: vendor/bin/phpunit tests/bundle/DependencyInjection
+
+            -   name: Start and use the package on SQLite
+                run: vendor/bin/phpunit tests/integration

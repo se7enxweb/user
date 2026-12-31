@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Ibexa\Bundle\User\DependencyInjection;
 
+use Ibexa\Core\Persistence\Legacy\MongoDb\Storage;
+use Ibexa\DoctrineSchema\MongoDb\CollectionProvider;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -29,6 +31,11 @@ class IbexaUserExtension extends Extension implements PrependExtensionInterface
         );
 
         $loader->load('services.yaml');
+
+        // Older versions of the core and of doctrine-schema, which this package also works with, know no MongoDB
+        if (class_exists(Storage::class) && interface_exists(CollectionProvider::class)) {
+            $loader->load('mongodb.yaml');
+        }
 
         $shouldLoadTestServices = $this->shouldLoadTestServices($container);
         if ($shouldLoadTestServices) {
@@ -52,6 +59,8 @@ class IbexaUserExtension extends Extension implements PrependExtensionInterface
                     'output_dir' => __DIR__ . '/../Resources/translations/',
                     'output_format' => 'xliff',
                     'excluded_dirs' => ['tests', 'Behat'],
+                    // The extraction reads every class, and this one needs a newer doctrine-schema
+                    'excluded_names' => ['*TestCase.php', '*Test.php', 'MongoDbCollections.php'],
                     'extractors' => [],
                 ],
             ],

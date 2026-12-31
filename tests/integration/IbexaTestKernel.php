@@ -20,6 +20,7 @@ use Ibexa\Bundle\User\IbexaUserBundle;
 use Ibexa\ContentForms\Form\ActionDispatcher\UserDispatcher;
 use Ibexa\Contracts\Test\Core\IbexaTestKernel as BaseIbexaTestKernel;
 use Ibexa\Contracts\User\Invitation\InvitationService;
+use Ibexa\Core\FieldType\Opaque\Type as OpaqueType;
 use Ibexa\User\Invitation\Persistence\DoctrineGateway;
 use LogicException;
 use Symfony\Component\Config\Loader\LoaderInterface;
@@ -75,11 +76,17 @@ class IbexaTestKernel extends BaseIbexaTestKernel
 
             self::createSyntheticService($container);
 
+            // The content an installation starts with has rich texts, whose package is not part of this kernel. Older
+            // versions of the core do not have the setting.
+            if (class_exists(OpaqueType::class)) {
+                $container->loadFromExtension('ibexa', [
+                    'shared_database' => [
+                        'opaque_field_types' => ['ezrichtext'],
+                    ],
+                ]);
+            }
+
             $container->loadFromExtension('ibexa', [
-                // The content an installation starts with has rich texts, whose package is not part of this kernel
-                'shared_database' => [
-                    'opaque_field_types' => ['ezrichtext'],
-                ],
                 'system' => [
                     'default' => [
                         'languages' => ['eng-GB'],
