@@ -1,0 +1,21 @@
+# Only loaded when the installed core can keep the content in MongoDB
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Ibexa\User\Audit\MongoDbGateway:
+        arguments:
+            $storage: '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
+        tags:
+            - { name: ibexa.mongodb.replaces, service: 'Ibexa\User\Audit\DoctrineGateway' }
+
+    Ibexa\User\Invitation\Persistence\MongoDbGateway:
+        arguments:
+            $storage: '@Ibexa\Core\Persistence\Legacy\MongoDb\Storage'
+        tags:
+            - { name: ibexa.mongodb.replaces, service: 'Ibexa\User\Invitation\Persistence\DoctrineGateway' }
+
+    Ibexa\User\Invitation\Persistence\MongoDbCollections:
+        tags: [ibexa.mongodb.collections]
