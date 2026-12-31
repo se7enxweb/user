@@ -59,6 +59,7 @@ final class AuditUserDatabaseCommandTest extends TestCase
         $contentType = $this->createMock(ContentType::class);
         $contentType->method('getFieldDefinitionsOfType')->willReturn(new FieldDefinitionCollection([
             new FieldDefinition([
+                'identifier' => 'user_account',
                 'fieldTypeIdentifier' => 'ibexa_user',
                 'fieldSettings' => [Type::REQUIRE_UNIQUE_EMAIL => false, Type::USERNAME_PATTERN => '^[a-z]+$'],
             ]),
