@@ -1,8 +1,8 @@
 <?php
 
 /**
- * @copyright Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
- * @license GNU General Public License v2.0 (or any later version)
+ * @copyright Copyright (C) Ibexa AS. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
  */
 declare(strict_types=1);
 
@@ -39,8 +39,10 @@ final class DatabasesTest extends TestCase
      * @param class-string<AbstractMigration> $class
      */
     #[DataProvider('provideMigrationsAndDatabases')]
-    public function testMigrationKnowsTheDatabase(string $class, SqlPlatform $database): void
-    {
+    public function testMigrationKnowsTheDatabase(
+        string $class,
+        SqlPlatform $database
+    ): void {
         $migration = $this->createMigration($class, $database);
 
         // AbortMigration, for a database that is not known, is not caught
@@ -122,7 +124,8 @@ final class DatabasesTest extends TestCase
      */
     public static function provideMigrationsAndDatabases(): iterable
     {
-        foreach (glob(self::BUNDLE_DIR . '/Migration/*Migration.php') ?: [] as $file) {
+        $files = glob(self::BUNDLE_DIR . '/Migration/*Migration.php');
+        foreach ($files === false ? [] : $files as $file) {
             $name = basename($file, '.php');
             /** @var class-string<AbstractMigration> $class */
             $class = 'Ibexa\\Bundle\\User\\Migration\\' . $name;
@@ -135,8 +138,10 @@ final class DatabasesTest extends TestCase
     /**
      * @param class-string<AbstractMigration> $class
      */
-    private function createMigration(string $class, SqlPlatform $database): AbstractMigration
-    {
+    private function createMigration(
+        string $class,
+        SqlPlatform $database
+    ): AbstractMigration {
         $connection = self::createStub(Connection::class);
         $connection->method('getDatabasePlatform')->willReturn($this->createPlatform($database));
         $connection->method('fetchOne')->willReturn(false);
@@ -180,7 +185,7 @@ final class DatabasesTest extends TestCase
 
         return array_map(
             static fn ($table): string => strtolower($table->getObjectName()->getUnqualifiedName()->getValue()),
-            array_values($schema->getTables())
+            $schema->getTables()
         );
     }
 }
