@@ -8,24 +8,33 @@ declare(strict_types=1);
 
 namespace Ibexa\Bundle\User\Command;
 
+use Doctrine\DBAL\Connection;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\UserService;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\FieldType\User\Type;
+use Ibexa\User\Audit\DoctrineGateway;
 use Ibexa\User\Audit\Gateway;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'ibexa:user:audit-database', description: 'Checks the emails and logins of all users.')]
 final class AuditUserDatabaseCommand extends Command
 {
+    private readonly Gateway $gateway;
+
     public function __construct(
         private readonly ContentTypeService $contentTypeService,
         private readonly UserService $userService,
-        private readonly Gateway $gateway
+        Gateway|Connection $gateway
     ) {
-        parent::__construct('ibexa:user:audit-database');
+        // The container a site in production has built before the update still passes the connection
+        $this->gateway = $gateway instanceof Connection ? new DoctrineGateway($gateway) : $gateway;
+
+        parent::__construct();
     }
 
     /**
