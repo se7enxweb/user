@@ -33,7 +33,7 @@ final class RenameSchemaTo5_0Migration extends AbstractSqlMigration implements I
 
     public function up(Schema $schema): void
     {
-        $this->abortIfUnsupportedPlatform(SqlPlatform::MYSQL, SqlPlatform::MARIADB, SqlPlatform::POSTGRESQL, SqlPlatform::SQLITE);
+        $this->abortIfUnsupportedPlatform(...SqlPlatform::all());
 
         if ($schema->hasTable('ibexa_user_invitation')) {
             return;
