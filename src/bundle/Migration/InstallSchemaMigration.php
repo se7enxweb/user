@@ -13,6 +13,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\AbstractSqlMigration;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationInterface;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\SqlPlatform;
+use Ibexa\DoctrineSchema\Importer\SchemaImporter;
 
 final class InstallSchemaMigration extends AbstractSqlMigration implements IbexaMigrationInterface
 {
@@ -33,7 +34,14 @@ final class InstallSchemaMigration extends AbstractSqlMigration implements Ibexa
 
     public function up(Schema $schema): void
     {
-        $this->abortIfUnsupportedPlatform(SqlPlatform::MYSQL, SqlPlatform::MARIADB, SqlPlatform::POSTGRESQL, SqlPlatform::SQLITE);
+        $this->abortIfUnsupportedPlatform(...SqlPlatform::all());
+
+        // The databases added later have no older version of the tables, so they start with the current one
+        if (!$this->hasSqlFile()) {
+            $this->addMissingTables($schema);
+
+            return;
+        }
 
         if ($schema->hasTable('ibexa_user_invitation')) {
             return;
@@ -45,6 +53,26 @@ final class InstallSchemaMigration extends AbstractSqlMigration implements Ibexa
             $this->addSqlFile(__DIR__ . '/sql/install-schema-postgresql.sql');
         } elseif ($this->isSqlite()) {
             $this->addSqlFile(__DIR__ . '/sql/install-schema-sqlite.sql');
+        }
+    }
+
+    private function hasSqlFile(): bool
+    {
+        return $this->isMySQL() || $this->isMariaDB() || $this->isPostgreSQL() || $this->isSqlite();
+    }
+
+    private function addMissingTables(Schema $schema): void
+    {
+        $missing = (new SchemaImporter())->importFromFile(__DIR__ . '/../Resources/config/storage/schema.yaml');
+        foreach ($missing->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            if ($schema->hasTable($name)) {
+                $missing->dropTable($name);
+            }
+        }
+
+        foreach ($missing->toSql($this->platform) as $statement) {
+            $this->addSql($statement);
         }
     }
 }

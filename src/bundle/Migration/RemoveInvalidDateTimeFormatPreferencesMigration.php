@@ -49,7 +49,7 @@ final class RemoveInvalidDateTimeFormatPreferencesMigration extends AbstractSqlM
 
     public function up(Schema $schema): void
     {
-        $this->abortIfUnsupportedPlatform(SqlPlatform::MYSQL, SqlPlatform::MARIADB, SqlPlatform::POSTGRESQL, SqlPlatform::SQLITE);
+        $this->abortIfUnsupportedPlatform(...SqlPlatform::all());
 
         // DateTimeFormatSerializer writes json_encode() output: "date_format" first, "time_format" last, no whitespace.
         $this->addSqlFile(__DIR__ . '/sql/remove-invalid-datetime-format-preferences-ibexa_user_preference.sql');
